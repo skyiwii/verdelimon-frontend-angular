@@ -1,0 +1,94 @@
+<section class="admin">
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Dashboard Administrador</h1>
+      <p class="admin__subtitle">
+        Bienvenido, <strong>{{ usuario?.usuario_nombre }}</strong>
+        <span class="muted">(rol: {{ usuario?.usuario_rol }})</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <a routerLink="/admin/categorias" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">📂</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Categorías</div>
+        <div class="cardLink__sub">Gestionar categorías de productos</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+
+    <a routerLink="/admin/productos" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">📦</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Productos</div>
+        <div class="cardLink__sub">Crear, editar y eliminar productos</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+
+    <a routerLink="/admin/direcciones" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">📍</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Direcciones</div>
+        <div class="cardLink__sub">Direcciones asociadas</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+
+    <a routerLink="/admin/centros" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">🏢</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Centros</div>
+        <div class="cardLink__sub">Centros de distribución</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+
+    <a routerLink="/admin/inventario" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">📊</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Inventario</div>
+        <div class="cardLink__sub">Stock por centro</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+
+    <a routerLink="/admin/proveedores" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">🚚</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Proveedores</div>
+        <div class="cardLink__sub">Gestión de proveedores</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+
+    <a routerLink="/admin/contactos-centro" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">☎️</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Contactos Centro</div>
+        <div class="cardLink__sub">Contactos asociados</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+
+    <a routerLink="/admin/historial-inventario" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">🕘</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Historial Inventario</div>
+        <div class="cardLink__sub">Movimientos de stock</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+
+    <a routerLink="/admin/usuarios" class="cardLink">
+      <div class="cardLink__icon" aria-hidden="true">👤</div>
+      <div class="cardLink__main">
+        <div class="cardLink__title">Usuarios</div>
+        <div class="cardLink__sub">Usuarios del sistema</div>
+      </div>
+      <div class="cardLink__chev" aria-hidden="true">›</div>
+    </a>
+  </div>
+</section>

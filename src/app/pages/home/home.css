@@ -1,0 +1,108 @@
+/* ===== HOME / HERO (Dark – uniforme) ===== */
+
+.hero{
+  padding: 72px 20px 64px;
+  text-align: center;
+  position: relative;
+}
+
+/* contenedor para no estirar demasiado */
+.hero > *{
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero h1{
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+  color: #f4f4ff;
+}
+
+.hero p{
+  font-size: 16px;
+  line-height: 1.7;
+  color: #cfcfe6;
+  margin-bottom: 28px;
+}
+
+/* Botón principal (reusa lenguaje admin) */
+.btn-primary{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+
+  color: #f2f2ff;
+  border: 1px solid rgba(126,87,255,0.45);
+  background: rgba(126,87,255,0.18);
+
+  transition: transform 120ms ease,
+              background 120ms ease,
+              box-shadow 120ms ease;
+}
+
+.btn-primary:hover{
+  transform: translateY(-1px);
+  background: rgba(126,87,255,0.26);
+  box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+}
+
+/* ===== FEATURES ===== */
+
+.features{
+  padding: 40px 20px 70px;
+  max-width: 1100px;
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+/* Card estilo admin */
+.feature{
+  background: rgba(20, 20, 28, 0.75);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 26px 22px;
+  text-align: center;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+
+  transition: transform 120ms ease,
+              background 120ms ease,
+              border-color 120ms ease;
+}
+
+.feature:hover{
+  transform: translateY(-2px);
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.14);
+}
+
+.feature h3{
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 10px;
+  color: #f4f4ff;
+}
+
+.feature p{
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b7b7c7;
+}
+
+/* Responsive */
+@media (max-width: 720px){
+  .hero h1{ font-size: 32px; }
+  .hero p{ font-size: 15px; }
+}

@@ -1,0 +1,230 @@
+<section class="admin">
+  <!-- Header -->
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Contactos de Centro</h1>
+      <p class="admin__subtitle">
+        Crea, edita y busca contactos (Teléfono / Correo / WhatsApp) asociados a un centro.
+      </p>
+    </div>
+
+    <div class="admin__headerActions">
+      <button class="btn btn--secondary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+        Nuevo / Limpiar
+      </button>
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  <div *ngIf="error()" class="alert alert--danger">
+    <span class="alert__icon" aria-hidden="true">⚠</span>
+    <div class="alert__content">{{ error() }}</div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search">
+      <span class="search__icon" aria-hidden="true">🔎</span>
+
+      <input
+        class="search__input"
+        type="text"
+        placeholder="Buscar por centro, tipo, valor o ID…"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        [disabled]="isLoading()"
+      />
+
+      <button
+        *ngIf="search()"
+        class="search__clear"
+        type="button"
+        (click)="search.set('')"
+        aria-label="Limpiar búsqueda"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="toolbar__right">
+      <span class="pill" *ngIf="contactos().length">
+        {{ filteredContactos().length }} / {{ contactos().length }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="grid">
+    <!-- List -->
+    <div class="card">
+      <div class="card__header">
+        <h2 class="card__title">Listado</h2>
+      </div>
+
+      <div class="card__body">
+        <!-- Loading -->
+        <div *ngIf="isLoading()" class="skeletonList">
+          <div class="skeletonRow" *ngFor="let x of [1, 2, 3, 4, 5]"></div>
+        </div>
+
+        <!-- Empty -->
+        <div *ngIf="!isLoading() && contactos().length === 0" class="empty">
+          <div class="empty__icon">📇</div>
+          <div class="empty__title">No hay contactos</div>
+          <div class="empty__text">Crea el primer contacto para un centro.</div>
+          <button class="btn btn--primary" type="button" (click)="nuevo()">Crear contacto</button>
+        </div>
+
+        <!-- No results -->
+        <div *ngIf="!isLoading() && contactos().length && filteredContactos().length === 0" class="empty">
+          <div class="empty__icon">🔎</div>
+          <div class="empty__title">Sin resultados</div>
+          <div class="empty__text">No hay contactos que coincidan con tu búsqueda.</div>
+          <button class="btn btn--secondary" type="button" (click)="search.set('')">Limpiar búsqueda</button>
+        </div>
+
+        <!-- Table -->
+        <div class="tableWrap" *ngIf="!isLoading() && filteredContactos().length">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Centro</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+                <th>ID</th>
+                <th class="colActions">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let x of filteredContactos()" [class.isSelected]="editId() === x.id">
+                <td>
+                  <div class="cellMain">
+                    <span class="cellTitle">{{ nombreCentro(x.id_centro) }}</span>
+                    <span class="cellMeta">Centro ID: {{ idCentroOf(x.id_centro) }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="cellTitle">{{ labelTipo(x.contacto_tipo) }}</span>
+                  <div class="cellMeta">{{ x.contacto_tipo }}</div>
+                </td>
+
+                <td>
+                  <span class="cellTitle">{{ x.contacto_valor }}</span>
+                </td>
+
+                <td>
+                  <span class="cellMeta">#{{ x.id }}</span>
+                </td>
+
+                <td class="colActions">
+                  <div class="rowActions">
+                    <button class="btn btn--ghost" type="button" (click)="seleccionar(x)" [disabled]="isSaving()">
+                      Editar
+                    </button>
+                    <button class="btn btn--danger" type="button" (click)="eliminar(x)" [disabled]="isSaving()">
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Mobile -->
+          <div class="mobileList">
+            <div class="itemCard" *ngFor="let x of filteredContactos()">
+              <div class="itemCard__main">
+                <div class="itemCard__title">{{ nombreCentro(x.id_centro) }}</div>
+                <div class="itemCard__meta">
+                  {{ labelTipo(x.contacto_tipo) }} • {{ x.contacto_valor }} • ID: {{ x.id }}
+                </div>
+              </div>
+              <div class="itemCard__actions">
+                <button class="btn btn--ghost" type="button" (click)="seleccionar(x)" [disabled]="isSaving()">Editar</button>
+                <button class="btn btn--danger" type="button" (click)="eliminar(x)" [disabled]="isSaving()">Eliminar</button>
+              </div>
+            </div>
+          </div>
+          <!-- /Mobile -->
+        </div>
+        <!-- /Table -->
+      </div>
+    </div>
+    <!-- /List -->
+
+    <!-- Form -->
+    <aside class="card card--sticky">
+      <div class="card__header">
+        <h2 class="card__title">
+          {{ editId() ? ('Editar contacto #' + editId()) : 'Agregar contacto' }}
+        </h2>
+      </div>
+
+      <div class="card__body">
+        <label class="label">Centro</label>
+        <select
+          class="input"
+          [ngModel]="id_centro()"
+          (ngModelChange)="id_centro.set($event)"
+          [disabled]="isSaving()"
+        >
+          <option value="">---------</option>
+          <option *ngFor="let c of centros()" [value]="c.id">
+            {{ c.centro_nombre ?? ('Centro #' + c.id) }}
+          </option>
+        </select>
+
+        <label class="label">Tipo de contacto</label>
+        <select
+          class="input"
+          [ngModel]="contacto_tipo()"
+          (ngModelChange)="contacto_tipo.set($event)"
+          [disabled]="isSaving()"
+        >
+          <option value="">---------</option>
+          <option value="telefono">Teléfono</option>
+          <option value="correo">Correo</option>
+          <option value="whatsapp">WhatsApp</option>
+        </select>
+
+        <label class="label">Valor</label>
+        <input
+          class="input"
+          type="text"
+          [ngModel]="contacto_valor()"
+          (ngModelChange)="contacto_valor.set($event)"
+          [disabled]="isSaving()"
+          placeholder="Ej: +56912345678 / contacto@correo.cl"
+        />
+
+        <div class="formActions">
+          <button class="btn btn--primary" type="button" (click)="guardar()" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando…' : (editId() ? 'Guardar cambios' : 'Guardar') }}
+          </button>
+
+          <button class="btn btn--secondary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+            Cancelar
+          </button>
+
+          <button
+            *ngIf="editId()"
+            class="btn btn--danger"
+            type="button"
+            (click)="eliminarById()"
+            [disabled]="isSaving()"
+          >
+            Eliminar
+          </button>
+        </div>
+
+        <p class="hint">
+          Campos requeridos: contacto_tipo, contacto_valor e id_centro. Tipos válidos: telefono / correo / whatsapp.
+        </p>
+      </div>
+    </aside>
+    <!-- /Form -->
+  </div>
+  <!-- /Content -->
+</section>

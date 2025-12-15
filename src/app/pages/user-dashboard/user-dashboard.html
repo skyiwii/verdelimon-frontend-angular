@@ -1,0 +1,289 @@
+<section class="dash">
+  <div class="dash__container">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero__left">
+        <h1 class="hero__title">Dashboard Cliente</h1>
+        <p class="hero__subtitle">
+          Bienvenido, <b>{{ usuario?.usuario_nombre }}</b>
+          <span class="chip">rol: {{ usuario?.usuario_rol }}</span>
+        </p>
+      </div>
+
+      <div class="hero__right">
+        <a class="btn btn--primary" routerLink="/productos">🛒 Ir a Productos</a>
+      </div>
+    </header>
+
+    <!-- ALERTS -->
+    <div class="alert" *ngIf="isLoading()">
+      <span class="alert__icon">⏳</span>
+      <div class="alert__content">Cargando tu dashboard…</div>
+    </div>
+
+    <div class="alert alert--danger" *ngIf="error()">
+      <span class="alert__icon">⚠️</span>
+      <div class="alert__content">{{ error() }}</div>
+    </div>
+
+    <!-- GRID -->
+    <div class="grid" *ngIf="!isLoading() && !error()">
+
+      <!-- MAIN -->
+      <main class="stack">
+
+        <!-- FAVORITOS -->
+        <section class="card">
+          <header class="card__header">
+            <div>
+              <h2 class="card__title">Mis Favoritos</h2>
+              <p class="card__subtitle">Busca y ordena tu lista.</p>
+            </div>
+
+            <span class="pill">{{ favoritosFiltrados().length }} / {{ favoritosConDetalle().length }}</span>
+          </header>
+
+          <div class="card__body">
+
+            <div class="topbar">
+              <div class="search">
+                <span class="search__icon" aria-hidden="true">🔎</span>
+                <input
+                  class="search__input"
+                  type="text"
+                  placeholder="Buscar favorito por nombre…"
+                  [ngModel]="favQ()"
+                  (ngModelChange)="favQ.set($event)"
+                />
+                <button
+                  *ngIf="favQ()"
+                  class="search__clear"
+                  type="button"
+                  (click)="favQ.set('')"
+                  aria-label="Limpiar"
+                >✕</button>
+              </div>
+
+              <div class="filters">
+                <label class="select">
+                  <span class="select__label">Orden</span>
+                  <select class="select__input" [ngModel]="favSort()" (ngModelChange)="favSort.set($event)">
+                    <option value="name-asc">Nombre A→Z</option>
+                    <option value="name-desc">Nombre Z→A</option>
+                    <option value="price-asc">Precio menor</option>
+                    <option value="price-desc">Precio mayor</option>
+                  </select>
+                </label>
+
+                <button class="btn btn--ghost" type="button" (click)="resetFav()">Reset</button>
+              </div>
+            </div>
+
+            <!-- EMPTY -->
+            <div class="empty" *ngIf="favoritosConDetalle().length === 0">
+              <div class="empty__icon">⭐</div>
+              <div class="empty__title">Aún no tienes favoritos</div>
+              <div class="empty__text">Explora productos y agrega algunos a tu lista.</div>
+              <a class="btn btn--primary" routerLink="/productos">Ir a Productos</a>
+            </div>
+
+            <div class="empty" *ngIf="favoritosConDetalle().length > 0 && favoritosFiltrados().length === 0">
+              <div class="empty__icon">🔍</div>
+              <div class="empty__title">Sin resultados</div>
+              <div class="empty__text">Cambia el texto o el orden.</div>
+              <button class="btn btn--ghost" type="button" (click)="resetFav()">Limpiar</button>
+            </div>
+
+            <!-- LISTA FAVORITOS -->
+            <div class="cards" *ngIf="favoritosFiltrados().length">
+              <article class="item" *ngFor="let f of favoritosFiltrados(); trackBy: trackFav">
+                <div class="item__main">
+                  <div class="item__title">
+                    {{ f.producto?.nombre ?? 'Producto favorito' }}
+                  </div>
+
+                  <div class="item__meta">
+                    <span class="pill pill--soft">{{ formatMoney(f.producto?.precio) }}</span>
+                    <span class="pill" *ngIf="f.producto?.estado">{{ f.producto?.estado }}</span>
+                    <span class="pill" *ngIf="f.producto?.categoriaNombre">{{ f.producto?.categoriaNombre }}</span>
+                  </div>
+                </div>
+
+                <div class="item__actions">
+                  <button class="btn btn--danger" type="button" (click)="quitarFavorito(f.id)">Quitar</button>
+                </div>
+              </article>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- PRODUCTOS (CON TODOS LOS DETALLES) -->
+        <section class="card">
+          <header class="card__header">
+            <div>
+              <h2 class="card__title">Productos</h2>
+              <p class="card__subtitle">Detalles completos (incluye nutrición si está disponible).</p>
+            </div>
+          </header>
+
+          <div class="card__body">
+
+            <div class="topbar">
+              <div class="search">
+                <span class="search__icon" aria-hidden="true">🔎</span>
+                <input
+                  class="search__input"
+                  type="text"
+                  placeholder="Buscar por nombre, categoría, estado o descripción…"
+                  [ngModel]="prodQ()"
+                  (ngModelChange)="prodQ.set($event)"
+                />
+                <button
+                  *ngIf="prodQ()"
+                  class="search__clear"
+                  type="button"
+                  (click)="prodQ.set('')"
+                  aria-label="Limpiar"
+                >✕</button>
+              </div>
+
+              <div class="filters">
+                <label class="select">
+                  <span class="select__label">Orden</span>
+                  <select class="select__input" [ngModel]="prodSort()" (ngModelChange)="prodSort.set($event)">
+                    <option value="name-asc">Nombre A→Z</option>
+                    <option value="name-desc">Nombre Z→A</option>
+                    <option value="price-asc">Precio menor</option>
+                    <option value="price-desc">Precio mayor</option>
+                  </select>
+                </label>
+
+                <button class="btn btn--ghost" type="button" (click)="resetProd()">Reset</button>
+              </div>
+            </div>
+
+            <div class="prodGrid" *ngIf="productosFiltrados().length; else noProds">
+              <article class="prod" *ngFor="let p of productosFiltrados(); trackBy: trackProd">
+
+                <div class="prod__main">
+                  <div class="prod__title">{{ p.nombre }}</div>
+
+                  <div class="prod__meta">
+                    <span class="pill pill--soft">{{ formatMoney(p.precio) }}</span>
+                    <span class="pill" *ngIf="p.estado">{{ p.estado }}</span>
+                    <span class="pill" *ngIf="p.categoriaNombre">{{ p.categoriaNombre }}</span>
+                  </div>
+
+                  <div class="prod__desc" *ngIf="p.descripcion">
+                    {{ p.descripcion }}
+                  </div>
+
+                  <!-- NUTRICIÓN COMPLETA -->
+                  <div class="nutri" *ngIf="p.nutricion; else sinNutri">
+                    <div class="nutri__title">Información nutricional</div>
+
+                    <div class="nutri__grid">
+                      <div class="nutri__row" *ngIf="p.nutricion.valor_calorias != null">
+                        <div class="nutri__k">Calorías</div>
+                        <div class="nutri__v">{{ p.nutricion.valor_calorias }}</div>
+                      </div>
+
+                      <div class="nutri__row" *ngIf="p.nutricion.valor_proteinas != null">
+                        <div class="nutri__k">Proteínas</div>
+                        <div class="nutri__v">{{ p.nutricion.valor_proteinas }}</div>
+                      </div>
+
+                      <div class="nutri__row" *ngIf="p.nutricion.valor_carbohidratos != null">
+                        <div class="nutri__k">Carbohidratos</div>
+                        <div class="nutri__v">{{ p.nutricion.valor_carbohidratos }}</div>
+                      </div>
+
+                      <div class="nutri__row" *ngIf="p.nutricion.valor_grasas != null">
+                        <div class="nutri__k">Grasas</div>
+                        <div class="nutri__v">{{ p.nutricion.valor_grasas }}</div>
+                      </div>
+
+                      <div class="nutri__row" *ngIf="p.nutricion.valor_fibra != null">
+                        <div class="nutri__k">Fibra</div>
+                        <div class="nutri__v">{{ p.nutricion.valor_fibra }}</div>
+                      </div>
+
+                      <div class="nutri__row" *ngIf="p.nutricion.valor_sodio != null">
+                        <div class="nutri__k">Sodio</div>
+                        <div class="nutri__v">{{ p.nutricion.valor_sodio }}</div>
+                      </div>
+
+                      <div class="nutri__row" *ngIf="p.nutricion.valor_azucar != null">
+                        <div class="nutri__k">Azúcar</div>
+                        <div class="nutri__v">{{ p.nutricion.valor_azucar }}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <ng-template #sinNutri>
+                    <div class="nutri nutri--empty">
+                      <div class="nutri__title">Información nutricional</div>
+                      <div class="nutri__empty">No hay datos nutricionales para este producto.</div>
+                    </div>
+                  </ng-template>
+
+                </div>
+
+              </article>
+            </div>
+
+            <ng-template #noProds>
+              <div class="empty">
+                <div class="empty__icon">📦</div>
+                <div class="empty__title">No hay productos</div>
+                <div class="empty__text">Aún no se cargan productos para mostrar.</div>
+              </div>
+            </ng-template>
+
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ASIDE -->
+      <aside class="aside">
+        <section class="card card--sticky">
+          <header class="card__header">
+            <h2 class="card__title">Resumen</h2>
+          </header>
+
+          <div class="card__body">
+            <div class="statRow">
+              <div class="statLabel">Productos</div>
+              <div class="statValue">{{ productos().length }}</div>
+            </div>
+
+            <div class="statRow">
+              <div class="statLabel">Favoritos</div>
+              <div class="statValue">{{ favoritosConDetalle().length }}</div>
+            </div>
+
+            <div class="statRow">
+              <div class="statLabel">Búsqueda fav</div>
+              <div class="statValue statMono">{{ favQ() || '—' }}</div>
+            </div>
+
+            <div class="statRow">
+              <div class="statLabel">Búsqueda prod</div>
+              <div class="statValue statMono">{{ prodQ() || '—' }}</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <p class="hint">
+              Aquí ves tus favoritos y el detalle completo de productos (incluyendo nutrición si existe en la API).
+            </p>
+          </div>
+        </section>
+      </aside>
+
+    </div>
+  </div>
+</section>

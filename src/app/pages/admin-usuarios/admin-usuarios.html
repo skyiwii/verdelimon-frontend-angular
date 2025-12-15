@@ -1,0 +1,172 @@
+<section class="admin">
+  <div class="admin__container">
+
+    <!-- HEADER -->
+    <header class="admin__header">
+      <div class="admin__headLeft">
+        <h1 class="admin__title">Admin - Usuarios</h1>
+        <p class="admin__subtitle">
+          Listado de usuarios del sistema. Puedes buscar por nombre, email, rol o ID.
+        </p>
+      </div>
+
+      <div class="admin__headerActions">
+        <span class="pill pill--count">
+          {{ filteredUsuarios().length }} / {{ usuarios().length }}
+        </span>
+      </div>
+    </header>
+
+    <!-- ALERTS -->
+    <div class="alert" *ngIf="isLoading()">
+      <span class="alert__icon">⏳</span>
+      <div class="alert__content">Cargando usuarios…</div>
+    </div>
+
+    <div class="alert alert--danger" *ngIf="error()">
+      <span class="alert__icon">⚠️</span>
+      <div class="alert__content">{{ error() }}</div>
+    </div>
+
+    <!-- TOP BAR (SEARCH + COUNT) estilo Categorías -->
+    <div class="topbar">
+      <div class="search search--wide">
+        <span class="search__icon" aria-hidden="true">🔎</span>
+        <input
+          class="search__input"
+          type="text"
+          placeholder="Buscar por nombre, email, rol o ID…"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+          [disabled]="isLoading()"
+        />
+        <button
+          *ngIf="search()"
+          class="search__clear"
+          type="button"
+          (click)="search.set('')"
+          aria-label="Limpiar búsqueda"
+        >✕</button>
+      </div>
+
+      <span class="pill pill--count">{{ filteredUsuarios().length }} / {{ usuarios().length }}</span>
+    </div>
+
+    <!-- GRID -->
+    <div class="grid">
+
+      <!-- LISTA -->
+      <section class="card">
+        <header class="card__header">
+          <h2 class="card__title">Listado</h2>
+        </header>
+
+        <div class="card__body">
+
+          <!-- EMPTY -->
+          <div class="empty" *ngIf="!isLoading() && filteredUsuarios().length === 0">
+            <div class="empty__icon">👤</div>
+            <div class="empty__title">Sin resultados</div>
+            <div class="empty__text">No hay usuarios que coincidan.</div>
+          </div>
+
+          <!-- TABLE -->
+          <div class="tableWrap" *ngIf="filteredUsuarios().length">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Email</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let u of filteredUsuarios()">
+                  <td>
+                    <div class="cellMain">
+                      <div class="cellTitle">
+                        {{ u.usuario_nombre }} {{ u.usuario_apellido }}
+                        <span class="pill pill--soft">#{{ u.id }}</span>
+                      </div>
+                      <div class="cellMeta">ID {{ u.id }}</div>
+                    </div>
+                  </td>
+
+                  <td class="cellMeta">{{ u.usuario_email }}</td>
+
+                  <td>
+                    <span class="tag tag--role">{{ u.usuario_rol }}</span>
+                  </td>
+
+                  <td>
+                    <span class="tag" [ngClass]="u.is_active ? 'tag--ok' : 'tag--no'">
+                      {{ u.is_active ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p class="hint">
+              Tip: escribe “admin”, “cliente”, email o #ID
+            </p>
+          </div>
+
+          <!-- MOBILE (fallback) -->
+          <div class="mobileList" *ngIf="filteredUsuarios().length">
+            <div class="itemCard" *ngFor="let u of filteredUsuarios()">
+              <div class="itemCard__left">
+                <div class="itemCard__title">
+                  {{ u.usuario_nombre }} {{ u.usuario_apellido }}
+                  <span class="pill pill--soft">#{{ u.id }}</span>
+                </div>
+                <div class="itemCard__meta">{{ u.usuario_email }}</div>
+                <div class="itemCard__meta">Rol: {{ u.usuario_rol }}</div>
+              </div>
+
+              <div class="itemCard__actions">
+                <span class="tag" [ngClass]="u.is_active ? 'tag--ok' : 'tag--no'">
+                  {{ u.is_active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ASIDE -->
+      <aside class="card card--sticky">
+        <header class="card__header">
+          <h2 class="card__title">Resumen</h2>
+        </header>
+
+        <div class="card__body">
+          <div class="statRow">
+            <div class="statLabel">Total usuarios</div>
+            <div class="statValue">{{ usuarios().length }}</div>
+          </div>
+
+          <div class="statRow">
+            <div class="statLabel">Mostrando</div>
+            <div class="statValue">{{ filteredUsuarios().length }}</div>
+          </div>
+
+          <div class="statRow">
+            <div class="statLabel">Filtro</div>
+            <div class="statValue statValue--mono">{{ search() || '—' }}</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <p class="hint">
+            Tip: usa nombres cortos y consistentes; el rol ayuda a identificar permisos.
+          </p>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</section>

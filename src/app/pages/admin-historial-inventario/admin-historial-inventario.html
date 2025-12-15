@@ -1,0 +1,158 @@
+<section class="admin">
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Historial Inventario</h1>
+      <p class="admin__subtitle">
+        Movimientos de inventario: <b>agregar</b>, <b>retirar</b> o <b>traslado</b>.
+      </p>
+    </div>
+
+    <div class="admin__headerActions">
+      <button class="btn btn--secondary" type="button" (click)="nuevo()">
+        Nuevo / Limpiar
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="error()" class="alert alert--danger">
+    <span aria-hidden="true">⚠</span>
+    <div class="alert__content">{{ error() }}</div>
+  </div>
+
+  <div class="grid">
+    <!-- LISTA -->
+    <div class="card">
+      <div class="card__header">
+        <h2 class="card__title">Movimientos existentes</h2>
+        <span class="pill" *ngIf="historialOrdenado().length">
+          {{ historialOrdenado().length }}
+        </span>
+      </div>
+
+      <div class="card__body">
+        <div class="state" *ngIf="isLoading()">Cargando…</div>
+
+        <div class="state" *ngIf="!isLoading() && !historialOrdenado().length">
+          No hay movimientos todavía.
+        </div>
+
+        <div class="list" *ngIf="!isLoading() && historialOrdenado().length">
+          <div class="listRow"
+               *ngFor="let h of historialOrdenado()"
+               [class.isSelected]="seleccionadoId() === h.id">
+
+            <div>
+              <div class="listRow__title">
+                <span class="badge"
+                      [class.badge--agregar]="tipoOf(h.historial_tipo_movimiento)==='agregar'"
+                      [class.badge--retirar]="tipoOf(h.historial_tipo_movimiento)==='retirar'"
+                      [class.badge--traslado]="tipoOf(h.historial_tipo_movimiento)==='traslado'">
+                  {{ labelTipo(tipoOf(h.historial_tipo_movimiento)) }}
+                </span>
+
+                <span>{{ fmtFecha(h.historial_fecha) }}</span>
+                <span class="pill">#{{ h.id }}</span>
+              </div>
+
+              <div class="listRow__meta">
+                Inventario: {{ invLabel(h.id_inventario) }}
+                <span class="dot">•</span>
+                Cantidad: {{ h.historial_cantidad ?? 'N/A' }}
+                <span *ngIf="h.id_centro_destino">
+                  <span class="dot">•</span>
+                  Destino: {{ nombreCentro(h.id_centro_destino) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="listRow__right">
+              <button class="btn btn--ghost" type="button" (click)="seleccionar(h)">
+                Seleccionar
+              </button>
+              <button class="btn btn--danger" type="button" (click)="seleccionar(h)">
+                Editar
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <aside class="card card--sticky">
+      <div class="card__header">
+        <h2 class="card__title">
+          {{ modoEdicion() ? ('Editar movimiento #' + seleccionadoId()) : 'Registrar movimiento' }}
+        </h2>
+      </div>
+
+      <div class="card__body">
+        <label class="label">Inventario</label>
+        <select class="input"
+                [ngModel]="id_inventario()"
+                (ngModelChange)="id_inventario.set($event)">
+          <option value="">---------</option>
+          <option *ngFor="let inv of inventarios()" [value]="inv.id">
+            {{ invLabel(inv.id) }}
+          </option>
+        </select>
+
+        <label class="label">Tipo movimiento</label>
+        <select class="input"
+                [ngModel]="historial_tipo_movimiento()"
+                (ngModelChange)="historial_tipo_movimiento.set($event)">
+          <option value="">---------</option>
+          <option value="agregar">Agregar</option>
+          <option value="retirar">Retirar</option>
+          <option value="traslado">Traslado</option>
+        </select>
+
+        <label class="label">Cantidad</label>
+        <input class="input"
+               type="number"
+               min="1"
+               [ngModel]="historial_cantidad()"
+               (ngModelChange)="historial_cantidad.set($event)" />
+
+        <label class="label">Centro destino (solo si es traslado)</label>
+        <select class="input"
+                [ngModel]="id_centro_destino()"
+                (ngModelChange)="id_centro_destino.set($event)"
+                [disabled]="tipoOf(historial_tipo_movimiento()) !== 'traslado'">
+          <option value="">---------</option>
+          <option *ngFor="let c of centros()" [value]="c.id">
+            {{ c.centro_nombre ?? ('Centro #' + c.id) }}
+          </option>
+        </select>
+
+        <label class="label">Id usuario (opcional / auto)</label>
+        <input class="input"
+               type="number"
+               [ngModel]="id_usuario()"
+               (ngModelChange)="id_usuario.set($event)"
+               placeholder="si queda vacío usa el logeado" />
+
+        <div class="formActions">
+          <button class="btn btn--primary" type="button" (click)="guardar()">
+            {{ modoEdicion() ? 'Guardar cambios' : 'Guardar' }}
+          </button>
+
+          <button class="btn btn--secondary" type="button" (click)="nuevo()">
+            Cancelar
+          </button>
+
+          <button *ngIf="modoEdicion()" class="btn btn--danger" type="button" (click)="eliminar()">
+            Eliminar
+          </button>
+        </div>
+
+        <p class="hint">
+          Se envía como:
+          <b>&#123; historial_tipo_movimiento, historial_cantidad, id_inventario, id_usuario, id_centro_destino &#125;</b><br>
+          historial_tipo_movimiento solo acepta: <b>agregar</b> / <b>retirar</b> / <b>traslado</b>.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

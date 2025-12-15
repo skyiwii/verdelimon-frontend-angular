@@ -1,0 +1,202 @@
+<section class="admin">
+  <!-- Header -->
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Inventario</h1>
+      <p class="admin__subtitle">Crea, edita y controla stock por centro y producto.</p>
+    </div>
+
+    <div class="admin__headerActions">
+      <button class="btn btn--secondary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+        Nuevo / Limpiar
+      </button>
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  <div *ngIf="error()" class="alert alert--danger">
+    <span class="alert__icon" aria-hidden="true">⚠</span>
+    <div class="alert__content">{{ error() }}</div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search">
+      <span class="search__icon" aria-hidden="true">🔎</span>
+      <input
+        class="search__input"
+        type="text"
+        placeholder="Buscar por producto, centro o ID…"
+        [ngModel]="searchTerm"
+        (ngModelChange)="searchTerm = $event"
+      />
+      <button
+        *ngIf="searchTerm"
+        class="search__clear"
+        type="button"
+        (click)="searchTerm = ''"
+        aria-label="Limpiar búsqueda"
+      >✕</button>
+    </div>
+
+    <div class="toolbar__right">
+      <span class="pill" *ngIf="inventarios().length">
+        {{ filteredInventarios().length }} / {{ inventarios().length }}
+      </span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- List -->
+    <div class="card">
+      <div class="card__header">
+        <h2 class="card__title">Listado</h2>
+      </div>
+
+      <div class="card__body">
+        <!-- Loading -->
+        <div *ngIf="isLoading()" class="skeletonList">
+          <div class="skeletonRow" *ngFor="let x of [1,2,3,4,5]"></div>
+        </div>
+
+        <!-- Empty -->
+        <div *ngIf="!isLoading() && inventarios().length === 0" class="empty">
+          <div class="empty__icon">📦</div>
+          <div class="empty__title">No hay inventario</div>
+          <div class="empty__text">Crea el primer registro para comenzar.</div>
+          <button class="btn btn--primary" type="button" (click)="nuevo()">Crear inventario</button>
+        </div>
+
+        <!-- No results -->
+        <div *ngIf="!isLoading() && inventarios().length && filteredInventarios().length === 0" class="empty">
+          <div class="empty__icon">🔎</div>
+          <div class="empty__title">Sin resultados</div>
+          <div class="empty__text">No hay registros que coincidan con tu búsqueda.</div>
+          <button class="btn btn--secondary" type="button" (click)="searchTerm = ''">Limpiar búsqueda</button>
+        </div>
+
+        <!-- Table -->
+        <div class="tableWrap" *ngIf="!isLoading() && filteredInventarios().length">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Centro</th>
+                <th>Cantidad</th>
+                <th>ID</th>
+                <th class="colActions">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let i of filteredInventarios()" [class.isSelected]="seleccionadoId() === i.id">
+                <td>
+                  <div class="cellMain">
+                    <span class="cellTitle">{{ nombreProducto(i.id_producto) }}</span>
+                    <span class="cellMeta">Producto ID: {{ idOf(i.id_producto) }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="cellMain">
+                    <span class="cellTitle">{{ nombreCentro(i.id_centro) }}</span>
+                    <span class="cellMeta">Centro ID: {{ idOf(i.id_centro) }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="cellTitle">{{ i.inventario_cantidad }}</span>
+                </td>
+
+                <td>
+                  <span class="cellMeta">#{{ i.id }}</span>
+                </td>
+
+                <td class="colActions">
+                  <div class="rowActions">
+                    <button class="btn btn--ghost" type="button" (click)="seleccionar(i)" [disabled]="isSaving()">
+                      Editar
+                    </button>
+                    <button class="btn btn--danger" type="button" (click)="eliminarByRow(i)" [disabled]="isSaving()">
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Mobile cards -->
+          <div class="mobileList">
+            <div class="itemCard" *ngFor="let i of filteredInventarios()">
+              <div class="itemCard__main">
+                <div class="itemCard__title">{{ nombreProducto(i.id_producto) }}</div>
+                <div class="itemCard__meta">
+                  Centro: {{ nombreCentro(i.id_centro) }} • Cant: {{ i.inventario_cantidad }} • ID: {{ i.id }}
+                </div>
+              </div>
+              <div class="itemCard__actions">
+                <button class="btn btn--ghost" type="button" (click)="seleccionar(i)" [disabled]="isSaving()">Editar</button>
+                <button class="btn btn--danger" type="button" (click)="eliminarByRow(i)" [disabled]="isSaving()">Eliminar</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <aside class="card card--sticky">
+      <div class="card__header">
+        <h2 class="card__title">
+          {{ modoEdicion() ? ('Editar inventario #' + seleccionadoId()) : 'Crear inventario' }}
+        </h2>
+      </div>
+
+      <div class="card__body">
+        <label class="label">Producto</label>
+        <select class="input" [ngModel]="id_producto()" (ngModelChange)="id_producto.set($event)" [disabled]="isSaving()">
+          <option value="">---------</option>
+          <option *ngFor="let p of productos()" [value]="p.id">
+            {{ p.producto_nombre }} (id={{ p.id }})
+          </option>
+        </select>
+
+        <label class="label" style="margin-top:12px;">Centro</label>
+        <select class="input" [ngModel]="id_centro()" (ngModelChange)="id_centro.set($event)" [disabled]="isSaving()">
+          <option value="">---------</option>
+          <option *ngFor="let c of centros()" [value]="c.id">
+            {{ c.centro_nombre ?? ('Centro #' + c.id) }}
+          </option>
+        </select>
+
+        <label class="label" style="margin-top:12px;">Cantidad</label>
+        <input class="input"
+          type="number"
+          min="0"
+          [ngModel]="inventario_cantidad()"
+          (ngModelChange)="inventario_cantidad.set($event)"
+          [disabled]="isSaving()"
+          placeholder="0"
+        />
+
+        <div class="formActions">
+          <button class="btn btn--primary" type="button" (click)="guardar()" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando…' : (modoEdicion() ? 'Guardar cambios' : 'Guardar') }}
+          </button>
+          <button class="btn btn--secondary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+            Limpiar
+          </button>
+          <button *ngIf="modoEdicion()" class="btn btn--danger" type="button" (click)="eliminar()" [disabled]="isSaving()">
+            Eliminar
+          </button>
+        </div>
+
+        <p class="hint">
+          Tip: al editar, se registra automáticamente el delta en historial (agregar/salida).
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

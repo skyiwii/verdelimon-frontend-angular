@@ -1,0 +1,173 @@
+<section class="admin">
+  <!-- Header -->
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Categorías</h1>
+      <p class="admin__subtitle">Crea, edita y busca categorías del catálogo.</p>
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  <div *ngIf="error()" class="alert alert--danger">
+    <span class="alert__icon" aria-hidden="true">⚠</span>
+    <div class="alert__content">{{ error() }}</div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search">
+      <span class="search__icon" aria-hidden="true">🔎</span>
+      <input
+        class="search__input"
+        type="text"
+        placeholder="Buscar por nombre, descripción o ID…"
+        [ngModel]="searchTerm"
+        (ngModelChange)="searchTerm = $event"
+      />
+      <button
+        *ngIf="searchTerm"
+        class="search__clear"
+        type="button"
+        (click)="searchTerm = ''"
+        aria-label="Limpiar búsqueda"
+      >✕</button>
+    </div>
+
+    <div class="toolbar__right">
+      <span class="pill" *ngIf="categorias().length">
+        {{ filteredCategorias().length }} / {{ categorias().length }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="grid">
+    <!-- List -->
+    <div class="card">
+      <div class="card__header">
+        <h2 class="card__title">Listado</h2>
+      </div>
+
+      <div class="card__body">
+        <!-- Loading -->
+        <div *ngIf="isLoadingList()" class="skeletonList">
+          <div class="skeletonRow" *ngFor="let x of [1,2,3,4,5]"></div>
+        </div>
+
+        <!-- Empty -->
+        <div *ngIf="!isLoadingList() && categorias().length === 0" class="empty">
+          <div class="empty__icon">📦</div>
+          <div class="empty__title">No hay categorías</div>
+          <div class="empty__text">Crea la primera categoría para comenzar.</div>
+          <button class="btn btn--primary" type="button" (click)="nuevo()">Crear categoría</button>
+        </div>
+
+        <!-- No results -->
+        <div *ngIf="!isLoadingList() && categorias().length && filteredCategorias().length === 0" class="empty">
+          <div class="empty__icon">🔎</div>
+          <div class="empty__title">Sin resultados</div>
+          <div class="empty__text">No hay categorías que coincidan con tu búsqueda.</div>
+          <button class="btn btn--secondary" type="button" (click)="searchTerm = ''">Limpiar búsqueda</button>
+        </div>
+
+        <!-- Table (desktop) -->
+        <div class="tableWrap" *ngIf="!isLoadingList() && filteredCategorias().length">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th class="colActions">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let c of filteredCategorias()" [class.isSelected]="editingId() === c.id">
+                <td>
+                  <div class="cellMain">
+                    <span class="cellTitle">{{ c.categoria_nombre }}</span>
+                    <span class="cellMeta">ID: {{ c.id }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="cellMeta">
+                    {{ c.categoria_descripcion ? c.categoria_descripcion : '—' }}
+                  </span>
+                </td>
+
+                <td class="colActions">
+                  <div class="rowActions">
+                    <button class="btn btn--ghost" type="button" (click)="editar(c)" [disabled]="isSaving()">Editar</button>
+                    <button class="btn btn--danger" type="button" (click)="eliminar(c)" [disabled]="isSaving()">Eliminar</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Mobile cards -->
+          <div class="mobileList">
+            <div class="itemCard" *ngFor="let c of filteredCategorias()">
+              <div class="itemCard__main">
+                <div class="itemCard__title">{{ c.categoria_nombre }}</div>
+                <div class="itemCard__meta">ID: {{ c.id }}</div>
+                <div class="itemCard__meta">
+                  {{ c.categoria_descripcion ? c.categoria_descripcion : '—' }}
+                </div>
+              </div>
+              <div class="itemCard__actions">
+                <button class="btn btn--ghost" type="button" (click)="editar(c)" [disabled]="isSaving()">Editar</button>
+                <button class="btn btn--danger" type="button" (click)="eliminar(c)" [disabled]="isSaving()">Eliminar</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <aside class="card card--sticky">
+      <div class="card__header">
+        <h2 class="card__title">
+          {{ editingId() === null ? 'Crear categoría' : ('Editar categoría #' + editingId()) }}
+        </h2>
+      </div>
+
+      <div class="card__body">
+        <label class="label">Nombre</label>
+        <input
+          class="input"
+          [ngModel]="nombre()"
+          (ngModelChange)="nombre.set($event)"
+          [disabled]="isSaving()"
+          placeholder="Ej: Frutos secos"
+        />
+
+        <label class="label" style="margin-top:12px;">Descripción (opcional)</label>
+        <textarea
+          class="input"
+          style="min-height: 96px; resize: vertical;"
+          [ngModel]="descripcion()"
+          (ngModelChange)="descripcion.set($event)"
+          [disabled]="isSaving()"
+          placeholder="Ej: Categoría de frutos y snacks saludables"
+        ></textarea>
+
+        <div class="formActions">
+          <button class="btn btn--primary" type="button" (click)="guardar()" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button class="btn btn--secondary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+            Limpiar
+          </button>
+        </div>
+
+        <p class="hint">
+          Tip: usa nombres cortos y consistentes; la descripción sirve para dar contexto en el catálogo.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

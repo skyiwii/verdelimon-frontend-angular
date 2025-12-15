@@ -1,0 +1,234 @@
+<section class="admin">
+  <!-- Header -->
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Proveedores</h1>
+      <p class="admin__subtitle">Crea, edita y busca proveedores del sistema.</p>
+    </div>
+
+    <div class="admin__headerActions">
+      <button class="btn btn--secondary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+        Nuevo / Limpiar
+      </button>
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  <div *ngIf="error()" class="alert alert--danger">
+    <span class="alert__icon" aria-hidden="true">⚠</span>
+    <div class="alert__content">{{ error() }}</div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search">
+      <span class="search__icon" aria-hidden="true">🔎</span>
+      <input
+        class="search__input"
+        type="text"
+        placeholder="Buscar por nombre, RUT, email, teléfono o ID…"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+      <button
+        *ngIf="search()"
+        class="search__clear"
+        type="button"
+        (click)="search.set('')"
+        aria-label="Limpiar búsqueda"
+      >✕</button>
+    </div>
+
+    <div class="toolbar__right">
+      <span class="pill" *ngIf="proveedores().length">
+        {{ filteredProveedores().length }} / {{ proveedores().length }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="grid">
+    <!-- List -->
+    <div class="card">
+      <div class="card__header">
+        <h2 class="card__title">Listado</h2>
+      </div>
+
+      <div class="card__body">
+        <!-- Loading -->
+        <div *ngIf="isLoading()" class="skeletonList">
+          <div class="skeletonRow" *ngFor="let x of [1,2,3,4,5]"></div>
+        </div>
+
+        <!-- Empty -->
+        <div *ngIf="!isLoading() && proveedores().length === 0" class="empty">
+          <div class="empty__icon">🏭</div>
+          <div class="empty__title">No hay proveedores</div>
+          <div class="empty__text">Crea el primer proveedor para comenzar.</div>
+          <button class="btn btn--primary" type="button" (click)="nuevo()">Crear proveedor</button>
+        </div>
+
+        <!-- No results -->
+        <div *ngIf="!isLoading() && proveedores().length && filteredProveedores().length === 0" class="empty">
+          <div class="empty__icon">🔎</div>
+          <div class="empty__title">Sin resultados</div>
+          <div class="empty__text">No hay proveedores que coincidan con tu búsqueda.</div>
+          <button class="btn btn--secondary" type="button" (click)="search.set('')">Limpiar búsqueda</button>
+        </div>
+
+        <!-- Table (desktop) -->
+        <div class="tableWrap" *ngIf="!isLoading() && filteredProveedores().length">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Proveedor</th>
+                <th>Contacto</th>
+                <th>Dirección</th>
+                <th class="colActions">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let p of filteredProveedores()" [class.isSelected]="editId() === p.id">
+                <td>
+                  <div class="cellMain">
+                    <span class="cellTitle">
+                      {{ p.proveedor_nombre ?? 'Proveedor' }}
+                      <span class="cellTag">ID: {{ p.id }}</span>
+                    </span>
+                    <span class="cellMeta">
+                      RUT: {{ p.proveedor_rut || '—' }}
+                    </span>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="cellMain">
+                    <span class="cellMeta">{{ p.proveedor_email || '—' }}</span>
+                    <span class="cellMeta">{{ p.proveedor_telefono || '—' }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="cellMeta">{{ direccionDeProveedor(p) }}</span>
+                </td>
+
+                <td class="colActions">
+                  <div class="rowActions">
+                    <button class="btn btn--ghost" type="button" (click)="seleccionar(p)" [disabled]="isSaving()">
+                      Editar
+                    </button>
+                    <button class="btn btn--danger" type="button" (click)="eliminar(p)" [disabled]="isSaving()">
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Mobile cards -->
+          <div class="mobileList">
+            <div class="itemCard" *ngFor="let p of filteredProveedores()">
+              <div class="itemCard__main">
+                <div class="itemCard__title">
+                  {{ p.proveedor_nombre ?? 'Proveedor' }}
+                  <span class="cellTag">ID: {{ p.id }}</span>
+                </div>
+                <div class="itemCard__meta">RUT: {{ p.proveedor_rut || '—' }}</div>
+                <div class="itemCard__meta">Email: {{ p.proveedor_email || '—' }}</div>
+                <div class="itemCard__meta">Tel: {{ p.proveedor_telefono || '—' }}</div>
+                <div class="itemCard__meta">Dir: {{ direccionDeProveedor(p) }}</div>
+              </div>
+
+              <div class="itemCard__actions">
+                <button class="btn btn--ghost" type="button" (click)="seleccionar(p)" [disabled]="isSaving()">Editar</button>
+                <button class="btn btn--danger" type="button" (click)="eliminar(p)" [disabled]="isSaving()">Eliminar</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <aside class="card card--sticky">
+      <div class="card__header">
+        <h2 class="card__title">
+          {{ editId() === null ? 'Agregar proveedor' : ('Editar proveedor #' + editId()) }}
+        </h2>
+      </div>
+
+      <div class="card__body">
+        <label class="label">Proveedor nombre</label>
+        <input class="input"
+          type="text"
+          [ngModel]="proveedor_nombre()"
+          (ngModelChange)="proveedor_nombre.set($event)"
+          [disabled]="isSaving()"
+          placeholder="Ej: Distribuidora Green Limón"
+        />
+
+        <div class="twoCols">
+          <div>
+            <label class="label">Proveedor RUT</label>
+            <input class="input"
+              type="text"
+              [ngModel]="proveedor_rut()"
+              (ngModelChange)="proveedor_rut.set($event)"
+              [disabled]="isSaving()"
+              placeholder="Ej: 12.345.678-9"
+            />
+          </div>
+
+          <div>
+            <label class="label">Teléfono</label>
+            <input class="input"
+              type="tel"
+              [ngModel]="proveedor_telefono()"
+              (ngModelChange)="proveedor_telefono.set($event)"
+              [disabled]="isSaving()"
+              placeholder="+56 9 1234 5678"
+            />
+          </div>
+        </div>
+
+        <label class="label">Email</label>
+        <input class="input"
+          type="email"
+          [ngModel]="proveedor_email()"
+          (ngModelChange)="proveedor_email.set($event)"
+          [disabled]="isSaving()"
+          placeholder="contacto@proveedor.cl"
+        />
+
+        <label class="label">Dirección</label>
+        <select class="input"
+          [ngModel]="id_direccion()"
+          (ngModelChange)="id_direccion.set($event)"
+          [disabled]="isSaving()"
+        >
+          <option value="">---------</option>
+          <option *ngFor="let d of direcciones()" [value]="d.id">
+            {{ formatDireccion(d) }} (id={{ d.id }})
+          </option>
+        </select>
+
+        <div class="formActions">
+          <button class="btn btn--primary" type="button" (click)="guardar()" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando…' : (editId() ? 'Guardar cambios' : 'Guardar') }}
+          </button>
+
+          <button class="btn btn--secondary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+            Limpiar
+          </button>
+        </div>
+
+        <p class="hint">
+          Tip: busca por nombre, RUT, email, teléfono o ID.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

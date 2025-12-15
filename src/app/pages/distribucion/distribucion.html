@@ -1,0 +1,88 @@
+<section class="distribucion-page">
+  <div class="distribucion-content">
+
+    <!-- Header -->
+    <header class="distribucion-header">
+      <h1>Centros de distribución</h1>
+      <p>Encuentra nuestros centros y su información.</p>
+    </header>
+
+    <!-- Panel: Filtros -->
+    <section class="distribucion-panel">
+      <div class="distribucion-panel__header">
+        <h2 class="distribucion-panel__title">Filtros</h2>
+      </div>
+
+      <div class="distribucion-panel__body">
+        <div class="filtros">
+          <div class="filtro-box">
+            <label>Buscar centro</label>
+            <input
+              placeholder="Buscar por nombre..."
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)">
+          </div>
+
+          <div class="filtro-box">
+            <label>Selecciona un centro</label>
+            <select
+              #sel
+              [value]="selectedCentroId() ?? ''"
+              (change)="onSelectCentro(sel.value)">
+              <option value="">Todos los centros</option>
+              <option *ngFor="let c of filteredCentros()" [value]="c.id">
+                {{ c.centro_nombre ?? ('Centro #' + c.id) }}
+              </option>
+            </select>
+
+            <button *ngIf="selectedCentroId()"
+                    class="btn-clear"
+                    (click)="onSelectCentro('')">
+              Ver todos
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div style="height: 16px;"></div>
+
+    <!-- Centro seleccionado (destacado) -->
+    <section *ngIf="selectedCentro() as c" class="distribucion-panel">
+      <div class="distribucion-panel__header">
+        <h2 class="distribucion-panel__title">Centro seleccionado</h2>
+      </div>
+
+      <div class="distribucion-panel__body">
+        <div class="centro-card destacado">
+          <h3>{{ c.centro_nombre }}</h3>
+          <p class="tipo">{{ c.centro_tipo }}</p>
+          <p>{{ c.centro_descripcion }}</p>
+
+          <p *ngIf="c.id_direccion" class="direccion">
+            📍 {{ formatDireccion(c.id_direccion) }}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div style="height: 16px;"></div>
+
+    <!-- Panel: Centros -->
+    <section class="distribucion-panel" *ngIf="!selectedCentroId()">
+      <div class="distribucion-panel__header">
+        <h2 class="distribucion-panel__title">Centros disponibles</h2>
+      </div>
+
+      <div class="distribucion-panel__body">
+        <div class="centros-grid">
+          <div *ngFor="let c of filteredCentros()" class="centro-card">
+            <h4>{{ c.centro_nombre }}</h4>
+            <p class="tipo">{{ c.centro_tipo }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</section>

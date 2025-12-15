@@ -1,0 +1,285 @@
+<section class="admin">
+  <!-- Header -->
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Centros</h1>
+      <p class="admin__subtitle">Gestiona centros y direcciones asociadas.</p>
+    </div>
+
+    <div class="admin__headerActions">
+      <button
+        class="btn btn--secondary"
+        type="button"
+        (click)="nuevo()"
+        [disabled]="isSaving()"
+      >
+        Nuevo / Limpiar
+      </button>
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  <div *ngIf="error()" class="alert alert--danger" role="alert">
+    <span class="alert__icon" aria-hidden="true">⚠</span>
+    <div class="alert__content">{{ error() }}</div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search">
+      <span class="search__icon" aria-hidden="true">🔎</span>
+
+      <input
+        class="search__input"
+        type="text"
+        placeholder="Buscar por nombre, tipo, descripción o ID…"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        (keydown.enter)="$event.preventDefault()"
+        [disabled]="isSaving()"
+        aria-label="Buscar centros"
+        autocomplete="off"
+      />
+
+      <button
+        *ngIf="search()"
+        class="search__clear"
+        type="button"
+        (click)="search.set('')"
+        [disabled]="isSaving()"
+        aria-label="Limpiar búsqueda"
+      >✕</button>
+    </div>
+
+    <div class="toolbar__right">
+      <span class="pill" *ngIf="centros().length">
+        {{ filteredCentros().length }} / {{ centros().length }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="grid">
+    <!-- List -->
+    <div class="card">
+      <div class="card__header">
+        <h2 class="card__title">Listado</h2>
+      </div>
+
+      <div class="card__body">
+        <!-- Loading -->
+        <div *ngIf="isLoadingList()" class="skeletonList" aria-busy="true">
+          <div class="skeletonRow" *ngFor="let x of [1,2,3,4,5]"></div>
+        </div>
+
+        <!-- Empty -->
+        <div *ngIf="!isLoadingList() && centros().length === 0" class="empty">
+          <div class="empty__icon">🏢</div>
+          <div class="empty__title">No hay centros</div>
+          <div class="empty__text">Crea el primer centro para comenzar.</div>
+          <button class="btn btn--primary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+            Crear centro
+          </button>
+        </div>
+
+        <!-- No results -->
+        <div *ngIf="!isLoadingList() && centros().length && filteredCentros().length === 0" class="empty">
+          <div class="empty__icon">🔎</div>
+          <div class="empty__title">Sin resultados</div>
+          <div class="empty__text">No hay centros que coincidan con tu búsqueda.</div>
+          <button class="btn btn--secondary" type="button" (click)="search.set('')" [disabled]="isSaving()">
+            Limpiar búsqueda
+          </button>
+        </div>
+
+        <!-- Table (desktop) -->
+        <div class="tableWrap" *ngIf="!isLoadingList() && filteredCentros().length">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Centro</th>
+                <th>Tipo</th>
+                <th>ID</th>
+                <th class="colActions">Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr
+                *ngFor="let c of filteredCentros(); trackBy: trackCentro"
+                [class.isSelected]="seleccionadoId() === c.id"
+                (click)="seleccionarCentro(c)"
+                style="cursor:pointer"
+              >
+                <td>
+                  <div class="cellMain">
+                    <span class="cellTitle">{{ c.centro_nombre ?? ('Centro #' + c.id) }}</span>
+                    <span class="cellMeta">
+                      {{ (c.centro_descripcion ?? c.descripcion ?? '—') }}
+                    </span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="cellTitle">{{ c.centro_tipo ?? c.tipo ?? '—' }}</span>
+                </td>
+
+                <td>
+                  <span class="cellMeta">#{{ c.id }}</span>
+                </td>
+
+                <td class="colActions" (click)="$event.stopPropagation()">
+                  <div class="rowActions">
+                    <button
+                      class="btn btn--ghost"
+                      type="button"
+                      (click)="$event.stopPropagation(); seleccionarCentro(c)"
+                      [disabled]="isSaving()"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      class="btn btn--danger"
+                      type="button"
+                      (click)="$event.stopPropagation(); eliminarCentroByRow(c)"
+                      [disabled]="isSaving()"
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Mobile cards -->
+          <div class="mobileList">
+            <div class="itemCard" *ngFor="let c of filteredCentros(); trackBy: trackCentro">
+              <div class="itemCard__main">
+                <div class="itemCard__title">{{ c.centro_nombre ?? ('Centro #' + c.id) }}</div>
+                <div class="itemCard__meta">
+                  Tipo: {{ c.centro_tipo ?? c.tipo ?? '—' }} • ID: {{ c.id }}
+                </div>
+              </div>
+              <div class="itemCard__actions">
+                <button class="btn btn--ghost" type="button"
+                  (click)="seleccionarCentro(c)"
+                  [disabled]="isSaving()">
+                  Editar
+                </button>
+                <button class="btn btn--danger" type="button"
+                  (click)="eliminarCentroByRow(c)"
+                  [disabled]="isSaving()">
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <aside class="card card--sticky">
+      <div class="card__header">
+        <h2 class="card__title">
+          {{ modoEdicion() ? ('Editar centro #' + seleccionadoId()) : 'Crear centro' }}
+        </h2>
+      </div>
+
+      <div class="card__body">
+        <label class="label">Nombre</label>
+        <input class="input"
+          [ngModel]="centro_nombre()"
+          (ngModelChange)="centro_nombre.set($event)"
+          [disabled]="isSaving()"
+          placeholder="Ej: Bodega Central"
+        />
+
+        <label class="label">Tipo</label>
+        <select class="input"
+          [ngModel]="centro_tipo()"
+          (ngModelChange)="centro_tipo.set($event)"
+          [disabled]="isSaving()"
+        >
+          <option value="">---------</option>
+          <option value="distribuidor">Distribuidor</option>
+          <option value="quiosco">Quiosco</option>
+          <option value="tienda">Tienda</option>
+        </select>
+
+        <label class="label">Descripción</label>
+        <textarea class="input textarea"
+          [ngModel]="centro_descripcion()"
+          (ngModelChange)="centro_descripcion.set($event)"
+          [disabled]="isSaving()"
+          placeholder="Notas, referencia, horario, etc."
+        ></textarea>
+
+        <label class="label">Dirección (obligatorio)</label>
+        <select class="input"
+          [ngModel]="id_direccion()"
+          (ngModelChange)="id_direccion.set($event)"
+          [disabled]="isSaving()"
+        >
+          <option value="">---------</option>
+          <option *ngFor="let d of direcciones(); trackBy: trackDireccion" [value]="d.id">
+            {{ formatDireccion(d) }} (id={{ d.id }})
+          </option>
+        </select>
+
+        <div class="formActions">
+          <button class="btn btn--primary" type="button" (click)="guardarCentro()" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando…' : (modoEdicion() ? 'Guardar cambios' : 'Guardar centro') }}
+          </button>
+
+          <button class="btn btn--secondary" type="button" (click)="nuevo()" [disabled]="isSaving()">
+            Limpiar
+          </button>
+
+          <button *ngIf="modoEdicion()" class="btn btn--danger" type="button" (click)="eliminarCentro()" [disabled]="isSaving()">
+            Eliminar
+          </button>
+        </div>
+
+        <p class="hint">
+          Tip: si el centro no tiene dirección aún, crea una abajo y se selecciona automáticamente.
+        </p>
+
+        <!-- Inline dirección -->
+        <div class="subCard">
+          <div class="subCard__title">Crear dirección (inline)</div>
+          <div class="subCard__text">Si no existe una dirección, créala acá y quedará seleccionada.</div>
+
+          <label class="label">Calle</label>
+          <input class="input" [ngModel]="dir_calle()" (ngModelChange)="dir_calle.set($event)" [disabled]="isSaving()" />
+
+          <div class="twoCols">
+            <div>
+              <label class="label">Ciudad</label>
+              <input class="input" [ngModel]="dir_ciudad()" (ngModelChange)="dir_ciudad.set($event)" [disabled]="isSaving()" />
+            </div>
+            <div>
+              <label class="label">Región</label>
+              <input class="input" [ngModel]="dir_region()" (ngModelChange)="dir_region.set($event)" [disabled]="isSaving()" />
+            </div>
+          </div>
+
+          <label class="label">País</label>
+          <input class="input" [ngModel]="dir_pais()" (ngModelChange)="dir_pais.set($event)" [disabled]="isSaving()" />
+
+          <label class="label">Código Postal</label>
+          <input class="input" [ngModel]="dir_codigo_postal()" (ngModelChange)="dir_codigo_postal.set($event)" [disabled]="isSaving()" />
+
+          <div class="formActions">
+            <button class="btn btn--primary" type="button" (click)="crearDireccionInline()" [disabled]="isSaving()">
+              {{ isSaving() ? 'Guardando…' : 'Guardar dirección' }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+</section>

@@ -1,12 +1,10 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { SiteLayoutComponent  } from './layout/site-layout/site-layout';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  standalone: true,
+  imports: [SiteLayoutComponent ],
+  template: `<app-site-layout />`,
 })
-export class App {
-  protected readonly title = signal('frontend-saludable');
-}
+export class AppComponent {}

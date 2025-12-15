@@ -1,0 +1,175 @@
+<section class="admin">
+
+  <!-- Header -->
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Admin - Direcciones</h1>
+      <p class="admin__subtitle">
+        Crea y edita direcciones. Úsalas luego para centros, proveedores, etc.
+      </p>
+    </div>
+
+    <div class="admin__headerActions">
+      <button class="btn btn--secondary" type="button" (click)="nuevo()">
+        <span class="btn__icon" aria-hidden="true">↺</span>
+        Nuevo / Limpiar
+      </button>
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  <div *ngIf="error()" class="alert alert--danger">
+    <span class="alert__icon" aria-hidden="true">⚠</span>
+    <div class="alert__content">{{ error() }}</div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading()" class="state">
+    Cargando direcciones…
+  </div>
+
+  <div class="grid" *ngIf="!isLoading()">
+
+    <!-- LEFT: Listado -->
+    <div class="card">
+      <div class="card__header">
+        <h2 class="card__title">Direcciones existentes</h2>
+        <span class="pill">{{ filteredDirecciones().length }} resultados</span>
+      </div>
+
+      <div class="card__body">
+
+
+        <div class="toolbar">
+        <div class="search">
+          <input class="input"
+            placeholder="Buscar por calle, ciudad, región, país, CP o ID..."
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)" />
+        </div>
+
+        <div class="sort">
+          <button class="chip" type="button" (click)="setSort('id')">ID</button>
+          <button class="chip" type="button" (click)="setSort('ciudad')">Ciudad</button>
+          <button class="chip" type="button" (click)="setSort('region')">Región</button>
+          <button class="chip" type="button" (click)="setSort('pais')">País</button>
+          <span class="sortDir">{{ sortDir() === 'asc' ? '↑' : '↓' }}</span>
+        </div>
+      </div>
+
+        <div class="empty" *ngIf="filteredDirecciones().length === 0">
+          <div class="empty__icon">📍</div>
+          <div class="empty__title">No hay direcciones</div>
+          <div class="empty__text">Crea tu primera dirección desde el panel derecho.</div>
+        </div>
+
+        <div class="list" *ngIf="filteredDirecciones().length">
+        <button
+          class="listRow"
+          *ngFor="let d of filteredDirecciones()"
+          type="button"
+          (click)="seleccionar(d)"
+          [class.isSelected]="seleccionId() === d.id"
+        >
+          <div class="listRow__main">
+            <div class="listRow__title">
+              {{ d.direccion_calle }}
+            </div>
+            <div class="listRow__meta">
+              {{ d.direccion_ciudad }}, {{ d.direccion_region }}, {{ d.direccion_pais }}
+              <span class="dot">•</span>
+              CP: {{ d.direccion_codigo_postal || '—' }}
+              <span class="dot">•</span>
+              ID: {{ d.id }}
+            </div>
+          </div>
+
+          <div class="listRow__right">
+            <span class="chev" aria-hidden="true">›</span>
+          </div>
+        </button>
+      </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Form sticky -->
+    <aside class="card card--sticky">
+      <div class="card__header">
+        <h2 class="card__title">
+          {{ modoEdicion() ? 'Editar dirección' : 'Crear dirección' }}
+        </h2>
+      </div>
+
+      <div class="card__body">
+
+        <div class="twoCols">
+          <div>
+            <label class="label">Calle</label>
+            <input class="input"
+              [ngModel]="direccion_calle()"
+              (ngModelChange)="direccion_calle.set($event)"
+              placeholder="Ej: Av. Copiapó 123"
+            />
+          </div>
+
+          <div>
+            <label class="label">Código Postal</label>
+            <input class="input"
+              [ngModel]="direccion_codigo_postal()"
+              (ngModelChange)="direccion_codigo_postal.set($event)"
+              placeholder="Ej: 1530000"
+            />
+          </div>
+        </div>
+
+        <div class="twoCols">
+          <div>
+            <label class="label">Ciudad</label>
+            <input class="input"
+              [ngModel]="direccion_ciudad()"
+              (ngModelChange)="direccion_ciudad.set($event)"
+              placeholder="Ej: Copiapó"
+            />
+          </div>
+
+          <div>
+            <label class="label">Región</label>
+            <input class="input"
+              [ngModel]="direccion_region()"
+              (ngModelChange)="direccion_region.set($event)"
+              placeholder="Ej: Atacama"
+            />
+          </div>
+        </div>
+
+        <label class="label">País</label>
+        <input class="input"
+          [ngModel]="direccion_pais()"
+          (ngModelChange)="direccion_pais.set($event)"
+          placeholder="Ej: Chile"
+        />
+
+        <div class="formActions">
+          <button class="btn btn--primary" type="button" (click)="guardar()">
+            {{ modoEdicion() ? 'Guardar cambios' : 'Guardar' }}
+          </button>
+
+          <button class="btn btn--secondary" type="button" (click)="nuevo()">
+            Cancelar
+          </button>
+
+          <button *ngIf="modoEdicion()" class="btn btn--danger" type="button" (click)="eliminar()">
+            Eliminar
+          </button>
+        </div>
+
+        <div class="hint" *ngIf="modoEdicion() && seleccionId()">
+          Editando dirección <strong>#{{ seleccionId() }}</strong>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+</section>

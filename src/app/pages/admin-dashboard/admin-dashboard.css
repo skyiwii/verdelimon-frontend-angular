@@ -1,0 +1,107 @@
+:host{
+  display:block;
+  padding: 20px;
+  color: #eaeaf0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+.admin{
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.admin__header{
+  display:flex;
+  align-items:flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.admin__title{
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: .2px;
+  color: #f4f4ff;
+  font-weight: 900;
+}
+
+.admin__subtitle{
+  margin: 8px 0 0;
+  color: #b7b7c7;
+  font-size: 14px;
+}
+
+.muted{
+  color: #9b9bb3;
+  margin-left: 6px;
+}
+
+/* grid de accesos */
+.grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+/* card link */
+.cardLink{
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  text-decoration:none;
+
+  background: rgba(20, 20, 28, 0.75);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 14px 14px;
+
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.cardLink:hover{
+  transform: translateY(-2px);
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.14);
+}
+
+.cardLink__icon{
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display:grid;
+  place-items:center;
+
+  border: 1px solid rgba(126, 87, 255, 0.35);
+  background: rgba(126, 87, 255, 0.18);
+  color: #f2f2ff;
+  font-size: 18px;
+  flex: 0 0 auto;
+}
+
+.cardLink__main{
+  display:flex;
+  flex-direction:column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cardLink__title{
+  color: #f4f4ff;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.cardLink__sub{
+  color: #b7b7c7;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cardLink__chev{
+  margin-left: auto;
+  color: #9b9bb3;
+  font-size: 22px;
+  line-height: 1;
+}

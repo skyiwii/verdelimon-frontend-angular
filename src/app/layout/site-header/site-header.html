@@ -1,0 +1,50 @@
+<nav class="navbar">
+  <!-- LOGO -->
+  <div class="logo">
+    <a routerLink="/" class="logo-link">
+      <img src="assets/logo.png" alt="Verde Limón" class="logo-img">
+      <span class="logo-text">Verde Limón</span>
+    </a>
+  </div>
+
+  <!-- MENU -->
+  <ul class="nav-menu">
+    <li class="nav-item">
+      <a routerLink="/" class="nav-link">Home</a>
+    </li>
+
+    <li class="nav-item">
+      <a routerLink="/productos" class="nav-link">Productos</a>
+    </li>
+
+    <li class="nav-item">
+      <a routerLink="/distribucion" class="nav-link">Distribución</a>
+    </li>
+
+    <!-- NO LOGEADO -->
+    <ng-container *ngIf="!auth.isLoggedIn()">
+      <li class="nav-item">
+        <a routerLink="/login" class="nav-link login-btn">Iniciar sesión</a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/registro" class="nav-link register-btn">Registrarse</a>
+      </li>
+    </ng-container>
+
+    <!-- LOGEADO -->
+    <ng-container *ngIf="auth.isLoggedIn()">
+      <li class="nav-item" *ngIf="auth.getRol() === 'admin'">
+        <a routerLink="/admin-dashboard" class="nav-link">Dashboard</a>
+      </li>
+
+      <li class="nav-item" *ngIf="auth.getRol() !== 'admin'">
+        <a routerLink="/user-dashboard" class="nav-link">Dashboard</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link logout-link" (click)="cerrarSesion()">Cerrar sesión</a>
+      </li>
+    </ng-container>
+
+  </ul>
+</nav>

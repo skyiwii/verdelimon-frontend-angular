@@ -1,0 +1,90 @@
+<section class="auth">
+  <div class="authCard">
+    <header class="authHeader">
+      <div class="authIcon" aria-hidden="true">🧾</div>
+      <div>
+        <h1>Registro</h1>
+        <p class="authSub">¡Crea tu cuenta para guardar productos!</p>
+      </div>
+    </header>
+
+    <form (ngSubmit)="submit()" class="authForm">
+      <div class="field">
+        <label>Nombre</label>
+        <input
+          required
+          name="nombre"
+          [ngModel]="nombre()"
+          (ngModelChange)="nombre.set($event)"
+          placeholder="Tu nombre"
+          autocomplete="given-name"
+        />
+      </div>
+
+      <div class="field">
+        <label>Apellido</label>
+        <input
+          required
+          name="apellido"
+          [ngModel]="apellido()"
+          (ngModelChange)="apellido.set($event)"
+          placeholder="Tu apellido"
+          autocomplete="family-name"
+        />
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input
+          type="email"
+          required
+          name="email"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          placeholder="tu@email.com"
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="field">
+        <label>RUT</label>
+        <input
+          required
+          name="rut"
+          [ngModel]="rut()"
+          (ngModelChange)="rut.set($event)"
+          placeholder="12.345.678-9"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="field">
+        <label>Contraseña</label>
+        <input
+          type="password"
+          required
+          name="password"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          placeholder="••••••••"
+          autocomplete="new-password"
+        />
+      </div>
+
+      <button class="btnPrimary" type="submit" [disabled]="isLoading()">
+        {{ isLoading() ? 'Registrando…' : 'Crear cuenta' }}
+      </button>
+
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+
+      <div class="divider">
+        <span>o</span>
+      </div>
+
+      <div class="authLinks">
+        <a routerLink="/login">Ya tengo cuenta</a>
+        <a routerLink="/">Volver al inicio</a>
+      </div>
+    </form>
+  </div>
+</section>

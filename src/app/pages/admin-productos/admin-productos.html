@@ -1,0 +1,353 @@
+<section class="admin">
+
+  <!-- Header -->
+  <header class="admin__header">
+    <div>
+      <h1 class="admin__title">Admin - Productos</h1>
+      <p class="admin__subtitle">
+        Crea productos, asigna categoría, agrega nutricional e inventario por centro.
+      </p>
+    </div>
+
+    <div class="admin__headerActions">
+      <button class="btn btn--secondary" (click)="nuevo()">
+        <span class="btn__icon" aria-hidden="true">↺</span>
+        Nuevo / Limpiar
+      </button>
+    </div>
+  </header>
+
+  <!-- Alerts -->
+  <div *ngIf="error()" class="alert alert--danger">
+    <span class="alert__icon" aria-hidden="true">⚠</span>
+    <div class="alert__content">{{ error() }}</div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading()" class="state">
+    Cargando datos…
+  </div>
+
+  <div class="grid" *ngIf="!isLoading()">
+
+    <!-- LEFT: Listado + acciones -->
+    <div class="card">
+      <div class="card__header">
+        <h2 class="card__title">Productos existentes</h2>
+        <span class="pill" *ngIf="productos().length">{{ productos().length }} total</span>
+      </div>
+
+      <div class="card__body">
+
+        <!-- Empty -->
+        <div class="empty" *ngIf="productos().length === 0">
+          <div class="empty__icon">📦</div>
+          <div class="empty__title">No hay productos</div>
+          <div class="empty__text">Crea el primer producto desde el panel derecho.</div>
+        </div>
+
+        <!-- List -->
+        <div class="list" *ngIf="productos().length">
+          <button
+            class="listRow"
+            *ngFor="let p of productos()"
+            (click)="seleccionarProducto(p)"
+            [class.isSelected]="productoCreado()?.id === p.id"
+            type="button"
+          >
+            <div class="listRow__main">
+              <div class="listRow__title">{{ p.producto_nombre }}</div>
+              <div class="listRow__meta">
+                ID: {{ p.id }}
+                <span class="dot">•</span>
+                Estado: {{ p.producto_estado ?? '—' }}
+              </div>
+            </div>
+
+            <div class="listRow__right">
+              <span class="chip" *ngIf="p.producto_precio">$
+                {{ p.producto_precio }}
+              </span>
+              <span class="chev" aria-hidden="true">›</span>
+            </div>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Panel sticky -->
+    <aside class="card card--sticky">
+
+      <!-- Producto seleccionado -->
+      <div class="card__header">
+        <h2 class="card__title">
+          {{ modoEdicion() ? ('Editando: ' + (productoCreado()?.producto_nombre ?? 'Producto')) : 'Crear producto' }}
+        </h2>
+      </div>
+
+      <div class="card__body">
+
+        <!-- ============ 0) Categoría quick add ============ -->
+        <div class="section">
+          <div class="section__head">
+            <div class="section__title">0) Crear categoría</div>
+            <div class="section__sub">Opcional: crea una categoría rápida y se selecciona sola.</div>
+          </div>
+
+          <label class="label">Nombre</label>
+          <input class="input"
+            [ngModel]="categoria_nombre()"
+            (ngModelChange)="categoria_nombre.set($event)"
+            placeholder="Ej: Frutos secos"
+          />
+
+          <div class="rowActions">
+            <button class="btn btn--primary" (click)="crearCategoria()" type="button">
+              Guardar categoría
+            </button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ============ 1) Producto ============ -->
+        <div class="section">
+          <div class="section__head">
+            <div class="section__title">1) Producto</div>
+            <div class="section__sub">Datos base del producto.</div>
+          </div>
+
+          <label class="label">Nombre</label>
+          <input class="input"
+            [ngModel]="producto_nombre()"
+            (ngModelChange)="producto_nombre.set($event)"
+            placeholder="Ej: Almendras"
+          />
+
+          <label class="label">Descripción</label>
+          <textarea class="textarea"
+            [ngModel]="producto_descripcion()"
+            (ngModelChange)="producto_descripcion.set($event)"
+            placeholder="Descripción breve del producto…"
+          ></textarea>
+
+          <div class="twoCols">
+            <div>
+              <label class="label">Categoría</label>
+              <select class="select"
+                [ngModel]="id_categoria()"
+                (ngModelChange)="id_categoria.set($event)"
+              >
+                <option value="">— Seleccionar —</option>
+                <option *ngFor="let c of categorias()" [value]="c.id">
+                  {{ c.categoria_nombre }}
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label class="label">Estado</label>
+              <select class="select"
+                [ngModel]="producto_estado()"
+                (ngModelChange)="producto_estado.set($event)"
+              >
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="label">Precio</label>
+          <input class="input"
+            [ngModel]="producto_precio()"
+            (ngModelChange)="producto_precio.set($event)"
+            placeholder="Ej: 1990"
+          />
+
+          <div class="formActions">
+            <button
+              *ngIf="!modoEdicion()"
+              class="btn btn--primary"
+              (click)="crearProducto()"
+              type="button"
+            >
+              Guardar producto
+            </button>
+
+            <button
+              *ngIf="modoEdicion()"
+              class="btn btn--primary"
+              (click)="guardarCambiosProducto()"
+              type="button"
+            >
+              Guardar cambios
+            </button>
+
+            <button
+              *ngIf="modoEdicion()"
+              class="btn btn--danger"
+              (click)="eliminarProducto()"
+              type="button"
+            >
+              Eliminar
+            </button>
+
+            <button class="btn btn--secondary" (click)="nuevo()" type="button">
+              Cancelar
+            </button>
+          </div>
+
+          <div class="hint" *ngIf="modoEdicion() && productoCreado()?.id">
+            Producto actual: <strong>#{{ productoCreado()?.id }}</strong>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ============ 2) Nutricional ============ -->
+        <div class="section">
+          <div class="section__head">
+            <div class="section__title">2) Valor nutricional</div>
+            <div class="section__sub">Se habilita cuando el producto existe.</div>
+          </div>
+
+          <div class="locked" *ngIf="!puedeAgregarExtras()">
+            <span class="locked__icon">🔒</span>
+            <span>Primero crea o selecciona un producto.</span>
+          </div>
+
+          <div *ngIf="puedeAgregarExtras()">
+
+            <div class="twoCols">
+              <div>
+                <label class="label">Calorías</label>
+                <input class="input" [ngModel]="valor_calorias()" (ngModelChange)="valor_calorias.set($event)" placeholder="kcal">
+              </div>
+              <div>
+                <label class="label">Proteínas</label>
+                <input class="input" [ngModel]="valor_proteinas()" (ngModelChange)="valor_proteinas.set($event)" placeholder="g">
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label class="label">Carbohidratos</label>
+                <input class="input" [ngModel]="valor_carbohidratos()" (ngModelChange)="valor_carbohidratos.set($event)" placeholder="g">
+              </div>
+              <div>
+                <label class="label">Grasas</label>
+                <input class="input" [ngModel]="valor_grasas()" (ngModelChange)="valor_grasas.set($event)" placeholder="g">
+              </div>
+            </div>
+
+            <div class="twoCols">
+              <div>
+                <label class="label">Fibra</label>
+                <input class="input" [ngModel]="valor_fibra()" (ngModelChange)="valor_fibra.set($event)" placeholder="g">
+              </div>
+              <div>
+                <label class="label">Sodio</label>
+                <input class="input" [ngModel]="valor_sodio()" (ngModelChange)="valor_sodio.set($event)" placeholder="mg">
+              </div>
+            </div>
+
+            <label class="label">Azúcar</label>
+            <input class="input" [ngModel]="valor_azucar()" (ngModelChange)="valor_azucar.set($event)" placeholder="g">
+
+            <div class="formActions">
+              <button class="btn btn--primary" (click)="guardarNutricional()" type="button">
+                {{ nutriId() ? 'Guardar cambios nutricional' : 'Crear nutricional' }}
+              </button>
+
+              <button *ngIf="nutriId()" class="btn btn--danger" (click)="eliminarNutricional()" type="button">
+                Eliminar
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ============ 3) Inventario ============ -->
+        <div class="section">
+          <div class="section__head">
+            <div class="section__title">3) Inventario</div>
+            <div class="section__sub">Stock del producto por centro.</div>
+          </div>
+
+          <div class="locked" *ngIf="!puedeAgregarExtras()">
+            <span class="locked__icon">🔒</span>
+            <span>Primero crea o selecciona un producto.</span>
+          </div>
+
+          <div *ngIf="puedeAgregarExtras()">
+
+            <div class="miniTitle">Inventarios existentes</div>
+
+            <div class="miniEmpty" *ngIf="inventariosDelProducto().length === 0">
+              No hay inventario aún.
+            </div>
+
+            <div class="miniList" *ngIf="inventariosDelProducto().length">
+              <button
+                class="miniRow"
+                *ngFor="let i of inventariosDelProducto()"
+                (click)="seleccionarInventario(i)"
+                type="button"
+              >
+                <div class="miniRow__main">
+                  <div class="miniRow__title">{{ nombreCentro(i.id_centro) }}</div>
+                  <div class="miniRow__meta">Cantidad: {{ i.inventario_cantidad }} • ID: {{ i.id }}</div>
+                </div>
+                <span class="chev" aria-hidden="true">›</span>
+              </button>
+            </div>
+
+            <div class="divider divider--soft"></div>
+
+            <div class="miniTitle">
+              {{ invModoEdicion() ? 'Editar inventario' : 'Crear inventario' }}
+            </div>
+
+            <label class="label">Centro</label>
+            <select class="select"
+              [ngModel]="id_centro()"
+              (ngModelChange)="id_centro.set($event)"
+            >
+              <option value="">— Seleccionar —</option>
+              <option *ngFor="let c of centros()" [value]="c.id">
+                {{ c.centro_nombre ?? ('Centro #' + c.id) }}
+              </option>
+            </select>
+
+            <label class="label">Cantidad</label>
+            <input class="input"
+              [ngModel]="inventario_cantidad()"
+              (ngModelChange)="inventario_cantidad.set($event)"
+              placeholder="Ej: 25"
+            />
+
+            <div class="formActions">
+              <button class="btn btn--primary" (click)="guardarInventario()" type="button">
+                {{ invModoEdicion() ? 'Guardar cambios' : 'Guardar inventario' }}
+              </button>
+
+              <button class="btn btn--secondary" (click)="nuevoInventarioForm()" type="button">
+                Cancelar
+              </button>
+
+              <button *ngIf="invModoEdicion()" class="btn btn--danger" (click)="eliminarInventario()" type="button">
+                Eliminar
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </div>
+</section>

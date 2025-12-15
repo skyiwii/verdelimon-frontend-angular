@@ -1,0 +1,199 @@
+<div class="productos-container">
+  <!-- Header -->
+  <div class="productos-header">
+    <h1 class="productos-title">Nuestros Productos</h1>
+    <p class="productos-subtitle">
+      Descubre nuestra selección de productos naturales y saludables
+    </p>
+
+    <!-- Panel de filtros (dark card) -->
+    <div class="filters-panel">
+      <div class="filters-panel__header">
+        <h2 class="filters-panel__title">Filtros</h2>
+        <span class="pill">{{ filtered().length }} resultados</span>
+      </div>
+
+      <div class="filters-panel__body">
+        <div class="productos-filters">
+          <div class="search-container">
+            <input
+              class="search-input"
+              placeholder="Buscar por nombre…"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event)"
+            />
+          </div>
+
+          <div class="filter-container">
+            <select
+              class="filter-select"
+              [ngModel]="category()"
+              (ngModelChange)="category.set($event)"
+            >
+              <option value="">Todas las categorías</option>
+              <option *ngFor="let c of categorias()" [value]="c.categoria_nombre">
+                {{ c.categoria_nombre }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estados -->
+  <div *ngIf="isLoading()" class="state">Cargando productos…</div>
+  <div *ngIf="error()" class="state state--error">{{ error() }}</div>
+
+  <!-- Grid -->
+  <div class="productos-grid" *ngIf="!isLoading() && !error()">
+    <div class="producto-card" *ngFor="let producto of filtered()">
+      <div class="producto-image-container">
+        <img
+          *ngIf="producto.producto_imagen; else ph"
+          [src]="producto.producto_imagen"
+          class="producto-image"
+          [alt]="producto.producto_nombre"
+        />
+
+        <!-- Placeholder SIN fontawesome (siempre se ve) -->
+        <ng-template #ph>
+          <div class="producto-image-placeholder">🌿</div>
+        </ng-template>
+
+        <div class="producto-badge">
+          <span class="badge-natural">100% Natural</span>
+        </div>
+
+        <div class="producto-categoria" *ngIf="categoriaNombre(producto)">
+          <span class="categoria-tag">{{ categoriaNombre(producto) }}</span>
+        </div>
+      </div>
+
+      <div class="producto-content">
+        <h3 class="producto-nombre">{{ producto.producto_nombre }}</h3>
+        <p class="producto-descripcion">
+          {{ (producto.producto_descripcion || '').trim() || 'Producto natural de alta calidad' }}
+        </p>
+
+        <div class="producto-precio" *ngIf="producto.producto_precio">
+          <span class="precio-label">Precio referencial</span>
+          <span class="precio-valor">${{ producto.producto_precio }}</span>
+        </div>
+
+        <div class="producto-disponibilidad">
+          <span class="disponibilidad-label">🏪 Disponible en:</span>
+
+          <ng-container *ngIf="disponibilidad(producto.id).length; else noStock">
+            <a
+              class="centro-link"
+              *ngFor="let d of disponibilidad(producto.id)"
+              [routerLink]="['/distribucion']"
+              [queryParams]="{ centro: d.centroId }"
+            >
+              📍 {{ d.centroNombre }}
+              <span class="cantidad-badge">{{ d.cantidad }} u.</span>
+            </a>
+          </ng-container>
+
+          <ng-template #noStock>
+            <span class="no-disponible">⚠ No disponible actualmente</span>
+          </ng-template>
+        </div>
+
+        <!-- Resumen nutricional (toggle) -->
+        <div class="info-nutricional-container" *ngIf="valorNutri(producto.id) as v">
+          <button class="info-nutricional-toggle" (click)="toggleNutri(producto.id)">
+            <span>📊 Resumen Nutricional</span>
+            <span aria-hidden="true"
+              [style.transform]="nutriOpen()[producto.id] ? 'rotate(180deg)' : 'rotate(0deg)'"
+            >▾</span>
+          </button>
+
+          <div class="info-nutricional-content" *ngIf="nutriOpen()[producto.id]">
+            <div class="nutricional-grid">
+              <div class="nutricional-item">
+                Calorías: <strong>{{ v.valor_calorias ?? 'N/A' }}</strong> kcal
+              </div>
+
+              <div class="nutricional-item">
+                Proteínas: <strong>{{ v.valor_proteinas ?? 'N/A' }}</strong> g
+              </div>
+
+              <div class="nutricional-item">
+                Carbohidratos: <strong>{{ v.valor_carbohidratos ?? 'N/A' }}</strong> g
+              </div>
+
+              <div class="nutricional-item">
+                Grasas: <strong>{{ v.valor_grasas ?? 'N/A' }}</strong> g
+              </div>
+
+              <div class="nutricional-item">
+                Fibra: <strong>{{ v.valor_fibra ?? 'N/A' }}</strong> g
+              </div>
+
+              <div class="nutricional-item">
+                Sodio: <strong>{{ v.valor_sodio ?? 'N/A' }}</strong> mg
+              </div>
+
+              <div class="nutricional-item">
+                Azúcar: <strong>{{ v.valor_azucar ?? 'N/A' }}</strong> g
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Acciones -->
+        <div class="producto-actions">
+          <button *ngIf="auth.getRol() !== 'admin'" (click)="toggleFavorito(producto.id)">
+            {{ isFavorito(producto.id) ? '★ Quitar favorito' : '☆ Agregar favorito' }}
+          </button>
+
+          <button class="btn-cotizar" (click)="openCotizar(producto.producto_nombre)">
+            🧾 Cotizar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cotizar -->
+<div class="cotizacion-modal" *ngIf="cotizarOpen()">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Cotización para {{ cotizarNombre() }}</h3>
+      <button class="modal-close" (click)="closeCotizar()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <p>
+        Para obtener una cotización personalizada de <strong>{{ cotizarNombre() }}</strong>, contáctanos:
+      </p>
+
+      <div class="contact-item">
+        <a
+          class="whatsapp-link"
+          [href]="'https://wa.me/56912345678?text=' + ('Hola, me interesa obtener una cotización para ' + cotizarNombre())"
+          target="_blank"
+        >
+          💬 WhatsApp: +56 9 1234 5678
+        </a>
+      </div>
+
+      <div class="contact-item">
+        <a
+          class="email-link"
+          [href]="'mailto:contacto@verdelimon.cl?subject=' + ('Cotización para ' + cotizarNombre())"
+        >
+          ✉ contacto@verdelimon.cl
+        </a>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-modal-close" (click)="closeCotizar()">Cerrar</button>
+    </div>
+  </div>
+</div>
